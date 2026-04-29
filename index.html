@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=0">
+    <title>ASCEND // VAULT</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700;900&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #000000;
+            --text: #ffffff;
+            --border: #222222;
+            --subtext: #888888;
+            --font-main: 'Inter', sans-serif;
+            --font-mono: 'JetBrains Mono', monospace;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+        body {
+            background-color: var(--bg);
+            color: var(--text);
+            font-family: var(--font-main);
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        header { flex-shrink: 0; background: var(--bg); z-index: 100; }
+        nav { padding: 15px 20px; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; }
+        .logo { font-weight: 900; font-size: 1.2rem; letter-spacing: -1px; }
+        
+        .tabs-bar { display: flex; overflow-x: auto; border-bottom: 1px solid var(--border); background: #050505; scrollbar-width: none; }
+        .tabs-bar::-webkit-scrollbar { display: none; }
+        .tab-btn { padding: 15px 20px; background: none; border: none; color: #555; font-family: var(--font-mono); font-size: 0.7rem; text-transform: uppercase; cursor: pointer; white-space: nowrap; }
+        .tab-btn.active { color: #fff; background: #111; }
+
+        main { flex: 1; overflow-y: auto; padding: 20px; padding-bottom: 100px; -webkit-overflow-scrolling: touch; }
+        .page { display: none; max-width: 600px; margin: 0 auto; }
+        .page.active { display: block; }
+
+        h2 { font-weight: 900; font-size: 1.8rem; margin-bottom: 20px; letter-spacing: -1.2px; }
+        .card { border: 1px solid var(--border); padding: 20px; margin-bottom: 20px; position: relative; background: #050505; }
+        
+        .sub-label { font-family: var(--font-mono); font-size: 0.6rem; color: var(--subtext); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 8px; display: block; }
+        .settings-trigger { position: absolute; top: 15px; right: 15px; background: none; border: none; color: #333; cursor: pointer; font-size: 1rem; }
+
+        .task-item { display: flex; align-items: center; gap: 15px; padding: 16px 0; border-bottom: 1px solid #111; cursor: pointer; transition: opacity 0.2s; }
+        .empty-check { width: 22px; height: 22px; border: 1px solid #fff; background: none; flex-shrink: 0; }
+
+        .log-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; margin-top: 10px; }
+        .grid-sq { aspect-ratio: 1; border: 1px solid var(--border); display: flex; align-items: center; justify-content: center; font-family: var(--font-mono); font-size: 0.6rem; color: #444; }
+        .grid-sq.filled { background: #fff; color: #000; border-color: #fff; font-weight: bold; }
+
+        .traj-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+        .stat-box { border: 1px solid var(--border); padding: 12px; background: #050505; }
+        .stat-value { font-size: 1.2rem; font-weight: 700; font-family: var(--font-mono); }
+
+        .add-row { display: flex; gap: 8px; margin-bottom: 15px; }
+        .add-row input { flex: 1; background: #000; border: 1px solid var(--border); color: #fff; padding: 12px; font-family: var(--font-mono); font-size: 0.8rem; }
+        .add-btn { background: #fff; color: #000; border: none; padding: 0 20px; font-weight: 900; cursor: pointer; }
+
+        /* Modal Scroll Fix */
+        .modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.98); z-index: 1000; padding: 20px; }
+        .modal-content { 
+            max-width: 450px; 
+            max-height: 85vh; /* Prevents overflow off screen */
+            margin: 20px auto; 
+            background: #000; 
+            border: 1px solid var(--border); 
+            padding: 25px; 
+            overflow-y: auto; /* Internal scrolling enabled */
+            position: relative;
+        }
+        textarea, .modal input { width: 100%; background: #000; border: 1px solid var(--border); color: #fff; padding: 12px; margin: 8px 0; font-family: var(--font-mono); font-size: 0.8rem; }
+        .save-btn { background: #fff; color: #000; padding: 14px; width: 100%; border: none; font-weight: bold; cursor: pointer; text-transform: uppercase; margin-top: 8px; position: sticky; bottom: -25px; }
+    </style>
+</head>
+<body>
+
+<header>
+    <nav><div class="logo">ASCEND</div><div id="clock" style="font-family: var(--font-mono); font-size: 0.65rem; color: var(--subtext);"></div></nav>
+    <div class="tabs-bar" id="tabsList">
+        <button class="tab-btn active" onclick="openPage('log')">Log</button>
+        <button class="tab-btn" onclick="openPage('gym')">Gym</button>
+        <button class="tab-btn" onclick="openPage('abs')">Abs</button>
+        <button class="tab-btn" onclick="openPage('nutrition')">Nutrition</button>
+        <button class="tab-btn" onclick="openPage('growth')">Growth</button>
+        <button class="tab-btn" onclick="openPage('vitamins')">Vitamins</button>
+        <button class="tab-btn" onclick="openPage('water')">Water</button>
+        <button class="tab-btn" onclick="openPage('skincare')">Skincare</button>
+        <button class="tab-btn" onclick="openPage('work')">Work</button>
+        <button class="tab-btn" onclick="openPage('weight')">Weight</button>
+        <button class="tab-btn" onclick="openPage('system')">System</button>
+    </div>
+</header>
+
+<main id="scrollArea">
+    <div id="log" class="page active">
+        <h2>DAILY LOG</h2>
+        <div class="card"><span class="sub-label">Completion Matrix</span><div class="log-grid" id="mainGrid"></div></div>
+    </div>
+
+    <div id="gym" class="page">
+        <h2>GYM ROUTINE</h2>
+        <div class="card"><button class="settings-trigger" onclick="openSettings('gym')">⚙️</button><span class="sub-label" id="gymDay"></span><div id="gymTasks"></div></div>
+    </div>
+
+    <div id="work" class="page">
+        <h2>WORK MISSIONS</h2>
+        <div class="add-row"><input type="text" id="workIn" placeholder="Enter Mission..."><button class="add-btn" onclick="addWork()">+</button></div>
+        <div id="workTasks" class="card"></div>
+    </div>
+
+    <div id="weight" class="page">
+        <h2>WEIGHT TRAJECTORY</h2>
+        <div class="card">
+            <button class="settings-trigger" onclick="openSettings('weight')">⚙️</button>
+            <span class="sub-label">Current Weight Entry</span>
+            <div style="display: flex; gap: 10px;">
+                <input type="number" id="wInput" placeholder="0.0" step="0.1" style="flex:1; background:black; border:1px solid #222; color:white; padding:10px;">
+                <button class="add-btn" onclick="logWeight()">LOG</button>
+            </div>
+        </div>
+        <div class="traj-grid" id="weightStats"></div>
+    </div>
+
+    <div id="system" class="page">
+        <h2>SYSTEM</h2>
+        <div class="card" onclick="wipe()" style="cursor:pointer; text-align:center; border-color: #400;"><span class="sub-label" style="color:red;">Hardware Reset</span><h3 style="color:red;">ERASE ALL DATA</h3></div>
+    </div>
+
+    <div id="generic" class="page">
+        <h2 id="gTitle"></h2>
+        <div class="card"><button class="settings-trigger" id="gSet">⚙️</button><span class="sub-label">Daily Protocol</span><div id="gTasks"></div></div>
+    </div>
+</main>
+
+<div id="modal" class="modal">
+    <div class="modal-content">
+        <span class="sub-label" id="mTitle">CONFIGURATION</span>
+        <div id="mInputs"></div>
+        <button class="save-btn" onclick="saveSettings()">Save Changes</button>
+        <button class="save-btn" style="background:#111; color:#555; margin-bottom: 20px;" onclick="closeModal()">Close</button>
+    </div>
+</div>
+
+<script>
+    const dayNames = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+    const today = new Date().toISOString().split('T')[0];
+    const todayNum = new Date().getDate();
+
+    // Data Structure
+    let state = JSON.parse(localStorage.getItem('ascend_v8')) || {
+        done: {}, weight: [], perfect: [], 
+        settings: {
+            nutrition: "Meal 1\nMeal 2\nMeal 3", growth: "Read\nMeditate", vitamins: "Vitamins", skincare: "Wash", 
+            abs: "Leg Raises\nPlank\nRussian Twists",
+            water: "Protein Shaker 1 (10AM)\nProtein Shaker 2 (1PM)\nProtein Shaker 3 (5PM)",
+            gym: { "Monday": "Push Routine", "Tuesday": "Pull Routine", "Wednesday": "Leg Routine", "Thursday": "Rest", "Friday": "Upper Body", "Saturday": "Lower Body", "Sunday": "Rest" }, 
+            weightGoal: 140, weightStart: 115, targetDate: "2026-08-31", work: []
+        }
+    };
+
+    function save() { 
+        localStorage.setItem('ascend_v8', JSON.stringify(state)); 
+        checkPerfectDay();
+        render(); 
+    }
+
+    function checkPerfectDay() {
+        const total = getTodayTaskCount();
+        const completed = state.done[today]?.length || 0;
+        if (total > 0 && completed >= total) {
+            if (!state.perfect.includes(todayNum)) state.perfect.push(todayNum);
+        } else {
+            state.perfect = state.perfect.filter(d => d !== todayNum);
+        }
+    }
+
+    function getTodayTaskCount() {
+        let count = 0;
+        ['nutrition', 'growth', 'vitamins', 'skincare', 'water', 'abs'].forEach(t => count += state.settings[t].split('\n').filter(l => l.trim()).length);
+        const day = dayNames[new Date().getDay()];
+        count += (state.settings.gym[day] || "").split('\n').filter(l => l.trim()).length;
+        count += state.settings.work.length;
+        return count;
+    }
+
+    function openPage(id) {
+        document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+        document.querySelectorAll('.tab-btn').forEach(b => {
+            b.classList.remove('active');
+            if(b.textContent.toLowerCase() === id.toLowerCase()) b.classList.add('active');
+        });
+
+        const generics = ['nutrition', 'growth', 'vitamins', 'skincare', 'water', 'abs'];
+        if (generics.includes(id)) {
+            document.getElementById('generic').classList.add('active');
+            document.getElementById('gTitle').innerText = id.toUpperCase();
+            document.getElementById('gSet').onclick = () => openSettings(id);
+            renderGeneric(id);
+        } else { 
+            document.getElementById(id).classList.add('active'); 
+        }
+        document.getElementById('scrollArea').scrollTop = 0;
+    }
+
+    function render() {
+        renderGrid(); renderGym(); renderWeight(); renderWork();
+        document.getElementById('clock').innerText = new Date().toDateString().toUpperCase();
+    }
+
+    function renderGrid() {
+        const g = document.getElementById('mainGrid'); g.innerHTML = '';
+        for(let i=1; i<=31; i++) {
+            const s = document.createElement('div');
+            s.className = 'grid-sq' + (state.perfect.includes(i) ? ' filled' : '');
+            s.innerText = i; g.appendChild(s);
+        }
+    }
+
+    function renderTask(text, id, container) {
+        if (state.done[today]?.includes(id)) return;
+        const d = document.createElement('div');
+        d.className = 'task-item';
+        d.innerHTML = `<div class="empty-check"></div><span>${text}</span>`;
+        d.onclick = () => {
+            d.style.opacity = '0';
+            setTimeout(() => {
+                if(!state.done[today]) state.done[today] = [];
+                state.done[today].push(id); 
+                save();
+            }, 150);
+        };
+        container.appendChild(d);
+    }
+
+    function renderGeneric(t) {
+        const c = document.getElementById('gTasks'); c.innerHTML = '';
+        state.settings[t].split('\n').filter(l => l.trim()).forEach((l, i) => renderTask(l, `${t}-${i}`, c));
+    }
+
+    function renderGym() {
+        const d = dayNames[new Date().getDay()];
+        document.getElementById('gymDay').innerText = `CURRENT SESSION / ${d}`;
+        const c = document.getElementById('gymTasks'); c.innerHTML = '';
+        (state.settings.gym[d] || "Rest Day").split('\n').filter(l => l.trim()).forEach((l, i) => renderTask(l, `gym-${i}`, c));
+    }
+
+    function renderWork() {
+        const c = document.getElementById('workTasks'); c.innerHTML = '';
+        state.settings.work.forEach((t, i) => renderTask(t, `work-${i}`, c));
+    }
+
+    function renderWeight() {
+        const logs = state.weight;
+        const start = state.settings.weightStart;
+        const goal = state.settings.weightGoal;
+        const cur = logs.length ? logs[logs.length-1].val : start;
+
+        let projDateStr = "LOG 2+ DAYS";
+        let status = "ANALYZING...";
+        let budget = 2100;
+
+        if (logs.length >= 1) {
+            // MATH 1: Calorie Budget (surplus needed to hit goal by target date)
+            const daysToDeadline = (new Date(state.settings.targetDate) - new Date()) / 86400000;
+            if (daysToDeadline > 0) {
+                const lbsNeeded = goal - cur;
+                const totalSurplus = lbsNeeded * 3500;
+                budget = 2100 + (totalSurplus / daysToDeadline);
+            }
+
+            // MATH 2: Projection & Status (Only if 2+ logs exist)
+            if (logs.length >= 2) {
+                const first = logs[0];
+                const last = logs[logs.length-1];
+                const timeDiff = (new Date(last.date) - new Date(first.date)) / 86400000;
+                const weightDiff = last.val - first.val;
+                
+                if (timeDiff > 0) {
+                    const dailyRate = weightDiff / timeDiff;
+                    
+                    if (dailyRate > 0) {
+                        const daysLeft = (goal - cur) / dailyRate;
+                        const finalDate = new Date();
+                        finalDate.setDate(finalDate.getDate() + Math.ceil(daysLeft));
+                        projDateStr = finalDate.toLocaleDateString('en-US', {month:'short', day:'numeric'});
+                    } else {
+                        projDateStr = "STAGNANT";
+                    }
+
+                    // Status: Compare actual rate vs required rate
+                    const totalDaysAllowed = (new Date(state.settings.targetDate) - new Date(first.date)) / 86400000;
+                    const requiredRate = (goal - start) / totalDaysAllowed;
+                    status = dailyRate >= requiredRate ? "AHEAD" : "BEHIND";
+                }
+            }
+        }
+
+        document.getElementById('weightStats').innerHTML = `
+            <div class="stat-box"><span class="sub-label">Current</span><div class="stat-value">${cur} lbs</div></div>
+            <div class="stat-box"><span class="sub-label">Goal</span><div class="stat-value">${goal} lbs</div></div>
+            <div class="stat-box"><span class="sub-label">Status</span><div class="stat-value" style="color:${status==='BEHIND'?'#ff4444':'white'}">${status}</div></div>
+            <div class="stat-box"><span class="sub-label">Est. Intake</span><div class="stat-value">${Math.round(budget)} kcal</div></div>
+            <div class="stat-box"><span class="sub-label">Progress</span><div class="stat-value">${Math.round(((cur-start)/(goal-start))*100)}%</div></div>
+            <div class="stat-box"><span class="sub-label">Projected Date</span><div class="stat-value" style="font-size:0.8rem">${projDateStr}</div></div>
+        `;
+    }
+
+    function logWeight() {
+        const v = parseFloat(document.getElementById('wInput').value);
+        if(v) { state.weight.push({date: new Date().toISOString().split('T')[0], val: v}); save(); }
+        document.getElementById('wInput').value = '';
+    }
+
+    function addWork() {
+        const v = document.getElementById('workIn').value;
+        if(v) { state.settings.work.push(v); save(); }
+        document.getElementById('workIn').value = '';
+    }
+
+    let curEdit = '';
+    function openSettings(t) {
+        curEdit = t; document.getElementById('modal').style.display = 'block';
+        const i = document.getElementById('mInputs'); i.innerHTML = '';
+        if(t==='gym') {
+            dayNames.forEach(d => i.innerHTML += `<span class="sub-label">${d} Routine</span><textarea id="s-${d}">${state.settings.gym[d]||''}</textarea>`);
+        } else if(t==='weight') {
+            i.innerHTML = `<span class="sub-label">Start Weight</span><input id="sw" type="number" step="0.1" value="${state.settings.weightStart}">
+                           <span class="sub-label">Goal Weight</span><input id="sg" type="number" step="0.1" value="${state.settings.weightGoal}">
+                           <span class="sub-label">Target Deadline</span><input type="date" id="sd" value="${state.settings.targetDate}">`;
+        } else {
+            i.innerHTML = `<textarea id="sg">${state.settings[t]}</textarea>`;
+        }
+        document.querySelector('.modal-content').scrollTop = 0;
+    }
+
+    function saveSettings() {
+        if(curEdit==='gym') dayNames.forEach(d => state.settings.gym[d] = document.getElementById(`s-${d}`).value);
+        else if(curEdit==='weight') { 
+            state.settings.weightStart = parseFloat(document.getElementById('sw').value);
+            state.settings.weightGoal = parseFloat(document.getElementById('sg').value); 
+            state.settings.targetDate = document.getElementById('sd').value; 
+        }
+        else state.settings[curEdit] = document.getElementById('sg').value;
+        closeModal(); save();
+    }
+
+    function closeModal() { document.getElementById('modal').style.display = 'none'; }
+    function wipe() { if(confirm("FORMAT SYSTEM?")) { localStorage.clear(); location.reload(); } }
+
+    render();
+</script>
+</body>
+</html>
